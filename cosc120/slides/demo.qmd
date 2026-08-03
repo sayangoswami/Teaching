@@ -1,0 +1,148 @@
+---
+title: "CS 101 — Introduction to Java"
+format:
+  revealjs:
+    slideNumber: true
+---
+
+## Hello, World!
+
+Edit the code and click **Run** to see the output.
+
+```{.java .runnable}
+public class Hello {
+    public static void main(String[] args) {
+        System.out.println("Hello, CS 101!");
+        System.out.println("Java is running in the browser.");
+    }
+}
+```
+
+---
+
+## Java 25
+
+```{.java .runnable}
+void main() {
+    // Read a line and parse as an integer
+    int number = Integer.parseInt(IO.readln("Enter a number: "));
+  IO.println("You entered: " + number);
+}
+```
+
+## Variables and Types
+
+```{.java .runnable}
+public class Variables {
+    public static void main(String[] args) {
+        int    age     = 20;
+        double gpa     = 3.85;
+        String name    = "Alice";
+        boolean honors = true;
+
+        System.out.println(name + " | age: " + age);
+        System.out.println("GPA: " + gpa + " | honors: " + honors);
+    }
+}
+```
+
+---
+
+## Loops
+
+```{.java .runnable}
+public class FizzBuzz {
+    public static void main(String[] args) {
+        for (int i = 1; i <= 20; i++) {
+            if      (i % 15 == 0) System.out.println("FizzBuzz");
+            else if (i % 3  == 0) System.out.println("Fizz");
+            else if (i % 5  == 0) System.out.println("Buzz");
+            else                  System.out.println(i);
+        }
+    }
+}
+```
+
+---
+
+## Classes and Objects
+
+```{.java .runnable}
+public class Dog {
+    String name;
+    String breed;
+
+    Dog(String name, String breed) {
+        this.name  = name;
+        this.breed = breed;
+    }
+
+    void bark() {
+        System.out.println(name + " says: Woof!");
+    }
+
+    public static void main(String[] args) {
+        Dog d1 = new Dog("Rex",   "Labrador");
+        Dog d2 = new Dog("Bella", "Poodle");
+        d1.bark();
+        d2.bark();
+        System.out.println(d2.name + " is a " + d2.breed);
+    }
+}
+```
+
+---
+
+## ArrayList
+
+```{.java .runnable}
+import java.util.ArrayList;
+import java.util.Collections;
+
+public class Lists {
+    public static void main(String[] args) {
+        ArrayList<Integer> nums = new ArrayList<>();
+        nums.add(42);
+        nums.add(7);
+        nums.add(19);
+        nums.add(3);
+
+        System.out.println("Before sort: " + nums);
+        Collections.sort(nums);
+        System.out.println("After sort:  " + nums);
+        System.out.println("Max: " + Collections.max(nums));
+    }
+}
+```
+
+---
+
+## Bouncing Ball (Processing) .{.scrollable}
+
+Click **Run** to start the animation. Use **Pause** to freeze it.
+
+```{.processing .runnable}
+float x, y, dx, dy, r;
+
+void setup() {
+  size(400, 300);
+  r  = 20;
+  x  = width  / 2;
+  y  = height / 2;
+  dx = 3;
+  dy = 2;
+}
+
+void draw() {
+  background(15, 15, 40);
+  fill(100, 180, 255);
+  noStroke();
+  ellipse(x, y, r * 2, r * 2);
+
+  x += dx;
+  y += dy;
+
+  if (x - r < 0 || x + r > width)  dx *= -1;
+  if (y - r < 0 || y + r > height) dy *= -1;
+}
+```

@@ -11,6 +11,8 @@ website:
         text: Home
       - text: "Courses"
         menu:
+          - href: cosc120/index.qmd
+            text: "Introduction to Computer Science I"
           - href: cosc130/index.qmd
             text: "Introduction to Computer Science II"
           - href: cosc445/index.qmd
@@ -27,3 +29,10 @@ format:
     font-size: 1.1em
     syntax-highlighting: gruvbox
     # self-contained: true # Useful if sharing single files
+
+filters:
+  - java-runner
+  - theme-toggle
+
+java-runner:
+  server-url: "http://localhost:3000"
