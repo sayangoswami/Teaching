@@ -46,7 +46,7 @@ body.jr-dark .jr-block {
   display: flex !important; flex-direction: column !important; gap: 0 !important;
   margin: 0.5rem 0 !important; border: 2px solid var(--jr-border) !important;
   border-radius: 6px !important; overflow: hidden !important;
-  background: var(--jr-bg) !important; max-height: 82vh !important;
+  background: var(--jr-bg) !important;
   font-size: 0.85rem !important; text-align: left !important; box-sizing: border-box !important;
 }
 
@@ -170,10 +170,11 @@ body.jr-dark .jr-block {
 /* ── Processing canvas ───────────────────────────────────────────────────── */
 .jr-block .jr-canvas-wrap {
   border-top: 1px solid var(--jr-border) !important; display: flex !important;
-  justify-content: center !important; padding: 0.5rem !important;
-  background: var(--jr-bg) !important; flex-shrink: 0 !important;
+  align-items: center !important; justify-content: center !important;
+  padding: 0.5rem !important; background: var(--jr-bg) !important;
+  flex-shrink: 0 !important;
 }
-.jr-block .jr-canvas-wrap canvas { display: block !important; max-width: 100% !important; }
+.jr-block .jr-canvas-wrap canvas { display: block !important; }
 
 /* ── Processing output area ──────────────────────────────────────────────── */
 .jr-block .jr-output-wrap { border-top: 1px solid var(--jr-border) !important; flex-shrink: 0 !important; }
@@ -353,6 +354,25 @@ function initBlock(block) {
       try {
         processingInstance = new Processing(canvas, code);
         canvasWrap.style.display = 'flex';
+
+        // After Processing runs size(), fit canvas width to the container
+        // (preserving aspect ratio) so there is no horizontal overflow.
+        // Height is left at the sketch's native size — the {.scrollable} slide
+        // handles vertical scrolling if the canvas is taller than the viewport.
+        requestAnimationFrame(() => {
+          const sw = canvas.width, sh = canvas.height;
+          if (sw <= 1 || sh <= 1) return;
+          const pad    = 16; // 2×0.5rem padding inside canvas-wrap
+          const availW = canvasWrap.clientWidth - pad;
+          if (availW > 0 && sw > availW) {
+            canvas.style.width  = availW + 'px';
+            canvas.style.height = Math.round(sh * availW / sw) + 'px';
+          } else {
+            canvas.style.width  = sw + 'px';
+            canvas.style.height = sh + 'px';
+          }
+        });
+
         looping = true;
         if (pauseBtn) pauseBtn.disabled = false;
       } catch (err) {

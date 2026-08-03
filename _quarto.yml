@@ -31,8 +31,4 @@ format:
     # self-contained: true # Useful if sharing single files
 
 filters:
-  - java-runner
   - theme-toggle
-
-java-runner:
-  server-url: "http://localhost:3000"

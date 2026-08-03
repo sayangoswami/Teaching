@@ -1,0 +1,4 @@
+filters:
+  - java-runner
+java-runner:
+  server-url: "http://localhost:3000"

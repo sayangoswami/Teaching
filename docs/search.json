@@ -4,49 +4,49 @@
     "href": "cosc120/slides/demo.html#hello-world",
     "title": "CS 101 — Introduction to Java",
     "section": "Hello, World!",
-    "text": "Hello, World!\nEdit the code and click Run to see the output.\n\n  \n    Java\n    ▶ Run\n  \n  \n    public class Hello {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, CS 101!\");\n        System.out.println(\"Java is running in the browser.\");\n    }\n}\n  \n  \n    \n      \n      \n      \n      Terminal"
+    "text": "Hello, World!\nEdit the code and click Run to see the output.\npublic class Hello {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, CS 101!\");\n        System.out.println(\"Java is running in the browser.\");\n    }\n}"
   },
   {
     "objectID": "cosc120/slides/demo.html#java-25",
     "href": "cosc120/slides/demo.html#java-25",
     "title": "CS 101 — Introduction to Java",
     "section": "Java 25",
-    "text": "Java 25\n\n  \n    Java\n    ▶ Run\n  \n  \n    void main() {\n    // Read a line and parse as an integer\n    int number = Integer.parseInt(IO.readln(\"Enter a number: \"));\n  IO.println(\"You entered: \" + number);\n}\n  \n  \n    \n      \n      \n      \n      Terminal"
+    "text": "Java 25\nvoid main() {\n    // Read a line and parse as an integer\n    int number = Integer.parseInt(IO.readln(\"Enter a number: \"));\n  IO.println(\"You entered: \" + number);\n}"
   },
   {
     "objectID": "cosc120/slides/demo.html#variables-and-types",
     "href": "cosc120/slides/demo.html#variables-and-types",
     "title": "CS 101 — Introduction to Java",
     "section": "Variables and Types",
-    "text": "Variables and Types\n\n  \n    Java\n    ▶ Run\n  \n  \n    public class Variables {\n    public static void main(String[] args) {\n        int    age     = 20;\n        double gpa     = 3.85;\n        String name    = \"Alice\";\n        boolean honors = true;\n\n        System.out.println(name + \" | age: \" + age);\n        System.out.println(\"GPA: \" + gpa + \" | honors: \" + honors);\n    }\n}\n  \n  \n    \n      \n      \n      \n      Terminal"
+    "text": "Variables and Types\npublic class Variables {\n    public static void main(String[] args) {\n        int    age     = 20;\n        double gpa     = 3.85;\n        String name    = \"Alice\";\n        boolean honors = true;\n\n        System.out.println(name + \" | age: \" + age);\n        System.out.println(\"GPA: \" + gpa + \" | honors: \" + honors);\n    }\n}"
   },
   {
     "objectID": "cosc120/slides/demo.html#loops",
     "href": "cosc120/slides/demo.html#loops",
     "title": "CS 101 — Introduction to Java",
     "section": "Loops",
-    "text": "Loops\n\n  \n    Java\n    ▶ Run\n  \n  \n    public class FizzBuzz {\n    public static void main(String[] args) {\n        for (int i = 1; i &lt;= 20; i++) {\n            if      (i % 15 == 0) System.out.println(\"FizzBuzz\");\n            else if (i % 3  == 0) System.out.println(\"Fizz\");\n            else if (i % 5  == 0) System.out.println(\"Buzz\");\n            else                  System.out.println(i);\n        }\n    }\n}\n  \n  \n    \n      \n      \n      \n      Terminal"
+    "text": "Loops\npublic class FizzBuzz {\n    public static void main(String[] args) {\n        for (int i = 1; i &lt;= 20; i++) {\n            if      (i % 15 == 0) System.out.println(\"FizzBuzz\");\n            else if (i % 3  == 0) System.out.println(\"Fizz\");\n            else if (i % 5  == 0) System.out.println(\"Buzz\");\n            else                  System.out.println(i);\n        }\n    }\n}"
   },
   {
     "objectID": "cosc120/slides/demo.html#classes-and-objects",
     "href": "cosc120/slides/demo.html#classes-and-objects",
     "title": "CS 101 — Introduction to Java",
     "section": "Classes and Objects",
-    "text": "Classes and Objects\n\n  \n    Java\n    ▶ Run\n  \n  \n    public class Dog {\n    String name;\n    String breed;\n\n    Dog(String name, String breed) {\n        this.name  = name;\n        this.breed = breed;\n    }\n\n    void bark() {\n        System.out.println(name + \" says: Woof!\");\n    }\n\n    public static void main(String[] args) {\n        Dog d1 = new Dog(\"Rex\",   \"Labrador\");\n        Dog d2 = new Dog(\"Bella\", \"Poodle\");\n        d1.bark();\n        d2.bark();\n        System.out.println(d2.name + \" is a \" + d2.breed);\n    }\n}\n  \n  \n    \n      \n      \n      \n      Terminal"
+    "text": "Classes and Objects\npublic class Dog {\n    String name;\n    String breed;\n\n    Dog(String name, String breed) {\n        this.name  = name;\n        this.breed = breed;\n    }\n\n    void bark() {\n        System.out.println(name + \" says: Woof!\");\n    }\n\n    public static void main(String[] args) {\n        Dog d1 = new Dog(\"Rex\",   \"Labrador\");\n        Dog d2 = new Dog(\"Bella\", \"Poodle\");\n        d1.bark();\n        d2.bark();\n        System.out.println(d2.name + \" is a \" + d2.breed);\n    }\n}"
   },
   {
     "objectID": "cosc120/slides/demo.html#arraylist",
     "href": "cosc120/slides/demo.html#arraylist",
     "title": "CS 101 — Introduction to Java",
     "section": "ArrayList",
-    "text": "ArrayList\n\n  \n    Java\n    ▶ Run\n  \n  \n    import java.util.ArrayList;\nimport java.util.Collections;\n\npublic class Lists {\n    public static void main(String[] args) {\n        ArrayList&lt;Integer&gt; nums = new ArrayList&lt;&gt;();\n        nums.add(42);\n        nums.add(7);\n        nums.add(19);\n        nums.add(3);\n\n        System.out.println(\"Before sort: \" + nums);\n        Collections.sort(nums);\n        System.out.println(\"After sort:  \" + nums);\n        System.out.println(\"Max: \" + Collections.max(nums));\n    }\n}\n  \n  \n    \n      \n      \n      \n      Terminal"
+    "text": "ArrayList\nimport java.util.ArrayList;\nimport java.util.Collections;\n\npublic class Lists {\n    public static void main(String[] args) {\n        ArrayList&lt;Integer&gt; nums = new ArrayList&lt;&gt;();\n        nums.add(42);\n        nums.add(7);\n        nums.add(19);\n        nums.add(3);\n\n        System.out.println(\"Before sort: \" + nums);\n        Collections.sort(nums);\n        System.out.println(\"After sort:  \" + nums);\n        System.out.println(\"Max: \" + Collections.max(nums));\n    }\n}"
   },
   {
     "objectID": "cosc120/slides/demo.html#bouncing-ball-processing-.",
     "href": "cosc120/slides/demo.html#bouncing-ball-processing-.",
     "title": "CS 101 — Introduction to Java",
     "section": "Bouncing Ball (Processing) .",
-    "text": "Bouncing Ball (Processing) .\nClick Run to start the animation. Use Pause to freeze it.\n\n  \n    Processing\n    \n      ▶ Run\n      ⏸ Pause\n    \n  \n  \n    float x, y, dx, dy, r;\n\nvoid setup() {\n  size(400, 300);\n  r  = 20;\n  x  = width  / 2;\n  y  = height / 2;\n  dx = 3;\n  dy = 2;\n}\n\nvoid draw() {\n  background(15, 15, 40);\n  fill(100, 180, 255);\n  noStroke();\n  ellipse(x, y, r * 2, r * 2);\n\n  x += dx;\n  y += dy;\n\n  if (x - r &lt; 0 || x + r &gt; width)  dx *= -1;\n  if (y - r &lt; 0 || y + r &gt; height) dy *= -1;\n}\n  \n  \n    \n  \n  \n    Errors"
+    "text": "Bouncing Ball (Processing) .\nClick Run to start the animation. Use Pause to freeze it.\nfloat x, y, dx, dy, r;\n\nvoid setup() {\n  size(400, 300);\n  r  = 20;\n  x  = width  / 2;\n  y  = height / 2;\n  dx = 3;\n  dy = 2;\n}\n\nvoid draw() {\n  background(15, 15, 40);\n  fill(100, 180, 255);\n  noStroke();\n  ellipse(x, y, r * 2, r * 2);\n\n  x += dx;\n  y += dy;\n\n  if (x - r &lt; 0 || x + r &gt; width)  dx *= -1;\n  if (y - r &lt; 0 || y + r &gt; height) dy *= -1;\n}"
   },
   {
     "objectID": "cosc445/slides/randomized_algorithms.html#the-core-idea",
