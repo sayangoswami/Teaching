@@ -32,3 +32,7 @@ format:
 
 filters:
   - theme-toggle
+  - java-runner
+
+java-runner:
+  server-url: "https://java-runner.sayangoswami.dev"

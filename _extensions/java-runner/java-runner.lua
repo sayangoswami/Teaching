@@ -75,6 +75,17 @@ body.jr-dark .jr-block {
 .jr-block .jr-run-btn:focus-visible { outline: 3px solid var(--jr-accent) !important; outline-offset: 2px !important; }
 .jr-block .jr-run-btn:disabled     { opacity: 0.6 !important; cursor: not-allowed !important; }
 
+.jr-block .jr-stop-btn {
+  display: inline-flex !important; align-items: center !important; gap: 0.3rem !important;
+  padding: 0.25rem 0.75rem !important; background: #7f1d1d !important;
+  color: #fecaca !important; border: 2px solid #dc2626 !important;
+  border-radius: 4px !important; font-size: 0.8rem !important;
+  font-weight: 600 !important; cursor: pointer !important; line-height: 1.4 !important;
+}
+.jr-block .jr-stop-btn:hover        { background: #991b1b !important; }
+.jr-block .jr-stop-btn:focus-visible { outline: 3px solid var(--jr-accent) !important; outline-offset: 2px !important; }
+.jr-block .jr-stop-btn:disabled     { opacity: 0.4 !important; cursor: not-allowed !important; }
+
 .jr-block .jr-pause-btn {
   display: inline-flex !important; align-items: center !important; gap: 0.3rem !important;
   padding: 0.25rem 0.75rem !important; background: #4a4e69 !important;
@@ -224,6 +235,7 @@ function initBlock(block) {
 
   const type     = block.dataset.type;
   const runBtn   = block.querySelector('.jr-run-btn');
+  const stopBtn  = block.querySelector('.jr-stop-btn');
   const pauseBtn = block.querySelector('.jr-pause-btn');
 
   // ── CodeMirror 6 editor (all blocks) ─────────────────────────────────────
@@ -257,8 +269,24 @@ function initBlock(block) {
                                    { background: 'rgba(37,99,235,0.15)' },
     });
 
-    // Initial code lives as text content of the div (HTML-escaped by Lua)
-    const initialCode = sessionStorage.getItem('jr-' + block.id) ?? aceDiv.textContent.trim();
+    // Per-block draft persistence. Survives slide navigation, but is keyed to
+    // BOTH the page path and the block id (ids alone — jr-1, jr-2… — collide
+    // across decks on one origin) and tagged with a hash of the original
+    // snippet, so a re-rendered/edited snippet invalidates any stale draft.
+    const origCode = aceDiv.textContent.trim();
+    const hashStr = (s) => {
+      let h = 5381;
+      for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+      return h.toString(36);
+    };
+    const origHash = hashStr(origCode);
+    const draftKey = 'jr:' + location.pathname + '#' + block.id;
+
+    let initialCode = origCode;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(draftKey) || 'null');
+      if (saved && saved.o === origHash && typeof saved.c === 'string') initialCode = saved.c;
+    } catch (_) { /* storage unavailable or corrupt — fall back to original */ }
     aceDiv.textContent = '';   // CM6 owns this div from here on
 
     editor = new EditorView({
@@ -285,8 +313,11 @@ function initBlock(block) {
             ...historyKeymap,
           ]),
           EditorView.updateListener.of(u => {
-            if (u.docChanged)
-              sessionStorage.setItem('jr-' + block.id, u.state.doc.toString());
+            if (!u.docChanged) return;
+            try {
+              sessionStorage.setItem(draftKey,
+                JSON.stringify({ o: origHash, c: u.state.doc.toString() }));
+            } catch (_) { /* storage full or unavailable — ignore */ }
           }),
           // stopPropagation keeps slide navigation keys from reaching RevealJS
           // without calling Reveal.configure() which triggers a theme re-sync
@@ -338,9 +369,11 @@ function initBlock(block) {
     if (type === 'java') {
       runBtn.disabled = true;
       runBtn.setAttribute('aria-busy', 'true');
+      if (stopBtn) stopBtn.disabled = false;
       out.innerHTML = '';
       delete out.dataset.status;
-      await runJava(code, out);
+      await runJava(code, out, stopBtn);
+      if (stopBtn) stopBtn.disabled = true;
       runBtn.disabled = false;
       runBtn.setAttribute('aria-busy', 'false');
     } else {
@@ -406,7 +439,7 @@ function initBlock(block) {
 //   • an input line (› ...) is kept at the bottom; Enter sends to server
 //   • when the user presses Enter the typed line is echoed in accent colour
 //   • when the program exits the input line is removed
-async function runJava(code, out) {
+async function runJava(code, out, stopBtn) {
   const wsUrl = SERVER.replace(/^http/, 'ws') + '/run/java/ws';
 
   // Reference to the live input line element (only one at a time)
@@ -478,20 +511,46 @@ async function runJava(code, out) {
   }
 
   return new Promise((resolve) => {
+    let settled = false;
+    let watchdog = null;
+    const settle = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(watchdog);
+      removeInput();
+      if (stopBtn) stopBtn.onclick = null;
+      resolve();
+    };
+
     let ws;
     try {
       ws = new WebSocket(wsUrl);
     } catch (err) {
       out.textContent = 'Could not connect: ' + err.message;
-      resolve(); return;
+      settle(); return;
     }
+
+    // Client-side safety net: if the socket neither closes nor delivers a
+    // 'done' (dropped connection, server wedged past its own kill timer),
+    // stop waiting so the Run button doesn't stay disabled forever.
+    watchdog = setTimeout(() => {
+      appendError('\n[no response from server after 130s — connection closed]\n');
+      try { ws.close(); } catch (_) {}
+      settle();
+    }, 130000);
+
+    if (stopBtn) stopBtn.onclick = () => {
+      appendError('\n[stopped]\n');
+      try { ws.close(); } catch (_) {}   // server kills the child on socket close
+    };
 
     ws.addEventListener('open', () => {
       ws.send(JSON.stringify({ type: 'run', code }));
     });
 
     ws.addEventListener('message', (event) => {
-      const msg = JSON.parse(event.data);
+      let msg;
+      try { msg = JSON.parse(event.data); } catch (_) { return; }  // ignore non-JSON frames
       if (msg.type === 'status') {
         // Show compile/run status as faint italic text (replaced by real output)
         if (!inputLine) {
@@ -511,9 +570,8 @@ async function runJava(code, out) {
         if (out._statusNode) { out._statusNode.remove(); delete out._statusNode; }
         appendError(msg.text);
       } else if (msg.type === 'done') {
-        removeInput();
         if (out._statusNode) { out._statusNode.remove(); delete out._statusNode; }
-        resolve();
+        settle();
       }
     });
 
@@ -523,14 +581,10 @@ async function runJava(code, out) {
         'Server: ' + SERVER + '\n' +
         'Check the browser console (F12) for details.'
       );
-      removeInput();
-      resolve();
+      settle();
     });
 
-    ws.addEventListener('close', () => {
-      removeInput();
-      resolve();
-    });
+    ws.addEventListener('close', settle);
   });
 }
 
@@ -549,7 +603,10 @@ local function java_block(id, code)
   return string.format([[<div class="jr-block" id="%s" data-type="java">
   <div class="jr-toolbar">
     <span class="jr-lang-badge" aria-hidden="true">Java</span>
-    <button type="button" class="jr-run-btn" aria-label="Run Java code">&#x25B6; Run</button>
+    <div style="display:flex;gap:0.5rem">
+      <button type="button" class="jr-run-btn" aria-label="Run Java code">&#x25B6; Run</button>
+      <button type="button" class="jr-stop-btn" aria-label="Stop running program" disabled>&#x25A0; Stop</button>
+    </div>
   </div>
   <div class="jr-editor-wrap">
     <div id="%s-ace" class="jr-ace-editor" aria-label="Java source code editor">%s</div>
@@ -592,12 +649,60 @@ local function processing_block(id, code)
 </div>]], id, id, esc(code), id, id)
 end
 
--- ── Filter entry points ───────────────────────────────────────────────────────
+-- ── Filter entry point ────────────────────────────────────────────────────────
+--
+-- Single Pandoc pass: rewrite the runnable code blocks first, and inject the
+-- CSS / CodeMirror bundle / Processing.js / runtime JS ONLY if the document
+-- actually contains at least one such block. This keeps every other page in
+-- the site (notes, non-runnable slides) free of ~200 KB of editor assets and
+-- an external Processing.js request they never use.
 
-function Meta(meta)
-  local jr = meta["java-runner"]
+function Pandoc(doc)
+  -- Resolve server-url from document/project metadata.
+  local jr = doc.meta["java-runner"]
   if jr and jr["server-url"] then
     server_url = pandoc.utils.stringify(jr["server-url"])
+  end
+  -- A trailing slash would produce "wss://host//run/java/ws", which does not
+  -- match comrun's WebSocket route.
+  server_url = server_url:gsub("/+$", "")
+
+  local has_runnable   = false
+  local has_processing = false
+
+  doc = doc:walk({
+    CodeBlock = function(el)
+      local is_java       = el.classes:includes("java")       and el.classes:includes("runnable")
+      local is_processing = el.classes:includes("processing") and el.classes:includes("runnable")
+      if not is_java and not is_processing then return nil end
+
+      counter = counter + 1
+      local id = "jr-" .. counter
+      has_runnable = true
+
+      if is_java then
+        return pandoc.RawBlock("html", java_block(id, el.text))
+      else
+        has_processing = true
+        return pandoc.RawBlock("html", processing_block(id, el.text))
+      end
+    end,
+  })
+
+  if not has_runnable then
+    return doc   -- nothing on this page uses the runner; inject nothing
+  end
+
+  -- Warn at render time if the URL was never configured — otherwise every Run
+  -- button just shows "Connection error" with no hint why.
+  if server_url == "" or server_url:match("YOUR%-RAILWAY%-URL") then
+    local msg = "java-runner: 'java-runner.server-url' is not set in _quarto.yml — "
+             .. "Run buttons will fail to connect."
+    if quarto and quarto.log and quarto.log.warning then
+      quarto.log.warning(msg)
+    else
+      io.stderr:write("WARNING: " .. msg .. "\n")
+    end
   end
 
   quarto.doc.include_text("in-header", CSS)
@@ -609,26 +714,13 @@ function Meta(meta)
     scripts = {{ path = "codemirror.bundle.js" }},
   })
 
-  -- Processing.js (classic script, must also precede our module)
-  quarto.doc.include_text("in-header",
-    '<script src="https://cdnjs.cloudflare.com/ajax/libs/processing.js/1.6.6/processing.min.js" crossorigin="anonymous"></script>')
+  -- Processing.js only when a Processing sketch is actually present.
+  if has_processing then
+    quarto.doc.include_text("in-header",
+      '<script src="https://cdnjs.cloudflare.com/ajax/libs/processing.js/1.6.6/processing.min.js" crossorigin="anonymous"></script>')
+  end
 
   quarto.doc.include_text("before-body", JS(server_url))
 
-  return meta
-end
-
-function CodeBlock(el)
-  local is_java       = el.classes:includes("java")       and el.classes:includes("runnable")
-  local is_processing = el.classes:includes("processing") and el.classes:includes("runnable")
-  if not is_java and not is_processing then return nil end
-
-  counter = counter + 1
-  local id = "jr-" .. counter
-
-  if is_java then
-    return pandoc.RawBlock("html", java_block(id, el.text))
-  else
-    return pandoc.RawBlock("html", processing_block(id, el.text))
-  end
+  return doc
 end
