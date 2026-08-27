@@ -1,5 +1,5 @@
 ---
-title: "COSC130 - Introduction to Computer Science I"
+title: "COSC120 - Introduction to Computer Science I"
 format: 
   html:
     toc: true
@@ -13,20 +13,21 @@ format:
     mainfont: "Atkinson Hyperlegible"
 -->
 
-
-# COSC 130: INTRO TO COMPUTER SCIENCE I - Syllabus
-
-- **Section:** 01/02
+- **Section:** 03
 - **Credit hours:** 4
-- **Term and year:** Spring 2026
+- **Term and year:** Fall 2026
 - **Delivery Mode** Classroom
 - **Instructor:** [Sayan Goswami](https://inside.smcm.edu/directory/sayan-goswami)
 - **Office:** Schaefer Hall, Room 152
-- **Office Hours:** Monday and Wednesday from 3:00 PM to 4:00 PM or [by appointment.](https://calendar.app.google/US4qyrTFrBZs72yG8)
+- **Student Visiting Hours:** Monday, Wednesday, Friday from 1:00 PM to 2:00 PM or [by appointment.](https://calendar.app.google/eEm9QXSrKNHk63Wc7)
 - **Phone:** 240-895-2153
 - **Email:** [sgoswami@smcm.edu](mailto:sgoswami@smcm.edu)
 - **Textbook:** None required
 - **Prerequisites:** None
+
+## LMS Information
+Course Materials/resources are posted in X platform. Student grades are also available in this platform.
+
 
 ## Course Goals [Draft]
 

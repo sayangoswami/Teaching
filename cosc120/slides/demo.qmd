@@ -146,3 +146,26 @@ void draw() {
   if (y - r < 0 || y + r > height) dy *= -1;
 }
 ```
+
+## Codecheck tracing
+
+```{=html}
+<html>
+  <head>
+    <title>A CodeCheck Tracer Exercise</title> 
+    <meta charset='utf-8'/> 
+    <link href='https://horstmann.com/codecheck/css/codecheck_tracer.css' rel='stylesheet' type='text/css'/>
+    <script type="module">//<![CDATA[
+import { addExercise, Code, Obj, Frame /* and others as needed */ } from 'https://horstmann.com/codecheck/script/codecheck_tracer.js'
+addExercise(function* (sim) {
+  ...
+})
+//]]>
+    </script>
+  </head> 
+  <body>
+     <!-- Description of the exercise here-->
+  </body>
+</html>
+```
+

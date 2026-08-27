@@ -49,6 +49,13 @@
     "text": "Bouncing Ball (Processing) .\nClick Run to start the animation. Use Pause to freeze it.\nfloat x, y, dx, dy, r;\n\nvoid setup() {\n  size(400, 300);\n  r  = 20;\n  x  = width  / 2;\n  y  = height / 2;\n  dx = 3;\n  dy = 2;\n}\n\nvoid draw() {\n  background(15, 15, 40);\n  fill(100, 180, 255);\n  noStroke();\n  ellipse(x, y, r * 2, r * 2);\n\n  x += dx;\n  y += dy;\n\n  if (x - r &lt; 0 || x + r &gt; width)  dx *= -1;\n  if (y - r &lt; 0 || y + r &gt; height) dy *= -1;\n}"
   },
   {
+    "objectID": "cosc120/slides/demo.html#codecheck-tracing",
+    "href": "cosc120/slides/demo.html#codecheck-tracing",
+    "title": "CS 101 — Introduction to Java",
+    "section": "Codecheck tracing",
+    "text": "Codecheck tracing\n\n  \n    A CodeCheck Tracer Exercise"
+  },
+  {
     "objectID": "cosc445/slides/randomized_algorithms.html#the-core-idea",
     "href": "cosc445/slides/randomized_algorithms.html#the-core-idea",
     "title": "Randomized Algorithms",
